@@ -20,7 +20,9 @@ export type RunnableState =
   | 'HEALTH_CHECK'
   | 'HEALTHY'
   | 'DEAD'
-  | 'RECOVERING';
+  | 'RECOVERING'
+  | 'COMPLETED'
+  | 'FAILED';
 
 export interface IWorkspaceInfo {
   Path: string;
@@ -97,7 +99,11 @@ export class RunnableNode extends vscode.TreeItem {
                   ? 'dead.svg'
                   : State === 'ZERO'
                     ? 'zero.svg'
-                    : '';
+                    : State === 'COMPLETED'
+                      ? 'completed.svg'
+                      : State === 'FAILED'
+                        ? 'failed.svg'
+                        : '';
     return context.asAbsolutePath(path.join('media', 'status', svg));
   }
 }

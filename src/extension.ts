@@ -170,7 +170,9 @@ export async function activate(context: vscode.ExtensionContext) {
           await sendMessage(M.RUNNABLE_INCLUDE, r.Id);
         }
 
-        await contextOrFromPickList(restart, ctx, (r) => r.State === 'DEAD');
+        await contextOrFromPickList(restart, ctx, (r) =>
+          ['DEAD', 'COMPLETED', 'FAILED'].includes(r.State)
+        );
       }
     )
   );
@@ -512,6 +514,16 @@ export async function activate(context: vscode.ExtensionContext) {
         wsModel.updateRunnable(runnableId, 'INITIATED');
         break;
       }
+      case M.RUNNABLE_COMPLETED: {
+        const runnableId = payload.toString();
+        wsModel.updateRunnable(runnableId, 'COMPLETED');
+        break;
+      }
+      case M.RUNNABLE_FAILED: {
+        const runnableId = payload.toString();
+        wsModel.updateRunnable(runnableId, 'FAILED');
+        break;
+      }
       case M.RUNNABLE_DESTROYED:
       case M.RUNNABLE_STOPPED: {
         const runnableId = payload.toString();
@@ -609,6 +621,8 @@ enum M {
   RUNNABLE_UNRECOVERABLE = 16,
   RUNNABLE_RECOVERING = 17,
   RUNNABLE_DESTROYED = 18,
+  RUNNABLE_COMPLETED = 28,
+  RUNNABLE_FAILED = 29,
 
   WORKSPACE_DEGRADED = 19,
   WORKSPACE_HEALTHY = 20,
